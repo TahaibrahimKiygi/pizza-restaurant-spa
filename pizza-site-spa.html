@@ -1,0 +1,1654 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pizza Restoranı</title>
+    <style>
+        /* Genel Stiller */
+        body {
+            margin: 0;
+            text-align: center;
+            font-family: 'Papyrus', Arial, sans-serif;
+            font-weight: 650;
+            color: rgb(0, 0, 0);
+            font-size: x-large;
+        }
+
+        /* Arka plan */
+        .background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 25%, #ffd700 50%, #ff4757 75%, #ff3838 100%);
+            animation: energyFlow 8s ease-in-out infinite;
+            z-index: -2;
+        }
+
+        @keyframes energyFlow {
+            0%, 100% { 
+                background: linear-gradient(135deg, #ff6b35 0%, #f7931e 25%, #ffd700 50%, #ff4757 75%, #ff3838 100%);
+            }
+            50% { 
+                background: linear-gradient(135deg, #ff3838 0%, #ff6b35 25%, #ffd700 50%, #f7931e 75%, #ff4757 100%);
+            }
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255, 255, 255, 0.85);
+            z-index: -1;
+        }
+
+        /* Sayfa Görünürlük */
+        .page {
+            display: none;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Header */
+        .header-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            gap: 30px;
+            padding: 20px;
+        }
+
+        .menu-bar {
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 15px 30px;
+            border-radius: 50px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+            backdrop-filter: blur(10px);
+        }
+
+        .menu-bar ul {
+            display: flex;
+            gap: 20px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .menu-bar li {
+            color: #333;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .menu-bar li:hover {
+            color: #ff4757;
+            transform: translateY(-2px);
+            text-shadow: 0 2px 8px rgba(255, 71, 87, 0.4);
+        }
+
+        .logo {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            transition: transform 0.3s ease;
+            background: linear-gradient(135deg, #ff6b35 0%, #ffd700 50%, #ff4757 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 48px;
+            box-shadow: 0 8px 25px rgba(255, 107, 53, 0.4);
+            animation: logoGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes logoGlow {
+            0%, 100% { 
+                box-shadow: 0 8px 25px rgba(255, 107, 53, 0.4);
+                transform: scale(1);
+            }
+            50% { 
+                box-shadow: 0 12px 35px rgba(255, 215, 0, 0.6);
+                transform: scale(1.05);
+            }
+        }
+
+        .logo:hover {
+            transform: scale(1.15) rotate(10deg);
+            box-shadow: 0 15px 40px rgba(255, 71, 87, 0.6);
+        }
+
+        /* Sepet Butonu */
+        .cart-button {
+            position: fixed;
+            top: 20px;
+            right: 30px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 10px 18px;
+            border-radius: 50px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+
+        .cart-button:hover {
+            background-color: #fff;
+            transform: scale(1.05);
+        }
+
+        .cart-count {
+            background-color: #e74c3c;
+            color: white;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        /* Menü Grid */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Galeri Grid */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .gallery-item {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+            cursor: pointer;
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 15px 40px rgba(255, 107, 53, 0.2);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        .gallery-item h3 {
+            margin: 10px 0 5px 0;
+            font-size: 18px;
+        }
+
+        .gallery-item p {
+            margin: 0;
+            font-size: 14px;
+            color: #666;
+        }
+
+        /* Modal (büyük resim gösterimi) */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal img {
+            max-width: 90%;
+            max-height: 90%;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal .close {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            color: white;
+            font-size: 40px;
+            cursor: pointer;
+        }
+
+        /* ⚠️ KAMPANYA STİLLERİ - Yeni kampanya kartı stili eklemek için buraya ekle ⚠️ */
+        .campaigns-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .campaign-card {
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 50%, #ffd700 100%);
+            color: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(255, 107, 53, 0.3);
+            transition: transform 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            animation: cardFloat 4s ease-in-out infinite;
+        }
+
+        @keyframes cardFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .campaign-card:hover {
+            transform: translateY(-12px) scale(1.02);
+            box-shadow: 0 20px 50px rgba(255, 107, 53, 0.4);
+            background: linear-gradient(135deg, #ff4757 0%, #ff6b35 50%, #f7931e 100%);
+        }
+
+        .campaign-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transform: rotate(45deg);
+            transition: all 0.6s ease;
+            animation: shimmer 3s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            50% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+            100% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+        }
+
+        .campaign-card:hover::before {
+            animation-duration: 0.8s;
+        }
+
+        .campaign-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .campaign-discount {
+            background: linear-gradient(135deg, #ff4757 0%, #ff3838 100%);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 16px;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(255, 71, 87, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            animation: discountPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes discountPulse {
+            0%, 100% { 
+                transform: scale(1);
+                box-shadow: 0 4px 15px rgba(255, 71, 87, 0.4);
+            }
+            50% { 
+                transform: scale(1.05);
+                box-shadow: 0 6px 20px rgba(255, 71, 87, 0.6);
+            }
+        }
+
+        .campaign-title {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            line-height: 1.3;
+        }
+
+        .campaign-description {
+            font-size: 16px;
+            margin-bottom: 15px;
+            opacity: 0.9;
+            line-height: 1.4;
+        }
+
+        .campaign-validity {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-bottom: 10px;
+        }
+
+        .campaign-terms {
+            font-size: 12px;
+            opacity: 0.7;
+            font-style: italic;
+        }
+
+        /* ⚠️ HAKKIMIZDA STİLLERİ - Yeni bölüm eklemek için buraya stil ekle ⚠️ */
+        .about-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .about-section {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            text-align: left;
+        }
+
+        .about-section h2 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .about-section p {
+            font-size: 18px;
+            line-height: 1.6;
+            color: #555;
+            margin-bottom: 15px;
+        }
+
+        .about-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+            background: linear-gradient(135deg, #ff6b35 0%, #ffd700 100%);
+            border-radius: 15px;
+            transition: transform 0.3s ease;
+            color: white;
+            box-shadow: 0 5px 20px rgba(255, 107, 53, 0.3);
+        }
+
+        .stat-item:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 10px 30px rgba(255, 107, 53, 0.4);
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: white;
+            display: block;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            animation: numberGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes numberGlow {
+            0%, 100% { 
+                text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+                transform: scale(1);
+            }
+            50% { 
+                text-shadow: 0 4px 15px rgba(255, 255, 255, 0.5);
+                transform: scale(1.1);
+            }
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.9);
+            margin-top: 5px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .menu-item {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .menu-item:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 15px 40px rgba(255, 107, 53, 0.2);
+            background-color: rgba(255, 255, 255, 1);
+        }
+
+        .menu-item img {
+            width: 200px;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        /* Ürün Detay */
+        .product-detail {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .product-detail img {
+            width: 300px;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Adet Seçici */
+        .quantity-selector {
+            margin: 20px auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 15px;
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 5px;
+            border-radius: 50px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .quantity-btn {
+            width: 40px;
+            height: 40px;
+            border: none;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff6b35 0%, #ff4757 100%);
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 107, 53, 0.3);
+        }
+
+        .quantity-btn:hover:not(:disabled) {
+            background: linear-gradient(135deg, #ff4757 0%, #ff3838 100%);
+            transform: scale(1.15);
+            box-shadow: 0 6px 20px rgba(255, 71, 87, 0.5);
+        }
+
+        .quantity-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .quantity-display {
+            font-size: 24px;
+            font-weight: bold;
+            min-width: 50px;
+            text-align: center;
+            color: #ff4757;
+            text-shadow: 0 2px 4px rgba(255, 71, 87, 0.3);
+        }
+
+        /* Butonlar */
+        .btn {
+            margin: 10px;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+            color: white;
+            box-shadow: 0 6px 20px rgba(255, 107, 53, 0.4);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #f7931e 0%, #ffd700 100%);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(247, 147, 30, 0.5);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #ff4757 0%, #ff3838 100%);
+            color: white;
+            box-shadow: 0 6px 20px rgba(255, 71, 87, 0.4);
+        }
+
+        .btn-success:hover {
+            background: linear-gradient(135deg, #ff3838 0%, #ff6b35 100%);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(255, 56, 56, 0.5);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ff4757 0%, #ff3838 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 71, 87, 0.3);
+        }
+
+        .btn-danger:hover {
+            background: linear-gradient(135deg, #ff3838 0%, #c0392b 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 56, 56, 0.4);
+        }
+
+        /* Sepet Sayfası */
+        .cart-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .cart-item {
+            display: flex;
+            align-items: center;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .cart-item img {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-right: 20px;
+        }
+
+        .cart-item-info {
+            flex-grow: 1;
+            text-align: left;
+        }
+
+        .cart-item-info h3 {
+            margin: 0 0 5px 0;
+            font-size: 20px;
+        }
+
+        .cart-item-controls {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .cart-total {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .total-price {
+            font-size: 28px;
+            font-weight: bold;
+            color: #ff4757;
+            margin: 15px 0;
+            text-shadow: 0 2px 8px rgba(255, 71, 87, 0.3);
+            animation: priceGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes priceGlow {
+            0%, 100% { 
+                color: #ff4757;
+                text-shadow: 0 2px 8px rgba(255, 71, 87, 0.3);
+            }
+            50% { 
+                color: #ffd700;
+                text-shadow: 0 4px 15px rgba(255, 215, 0, 0.5);
+            }
+        }
+
+        /* Boş Sepet */
+        .empty-cart {
+            padding: 60px 20px;
+            text-align: center;
+        }
+
+        .empty-cart-icon {
+            font-size: 72px;
+            color: #ccc;
+            margin-bottom: 20px;
+        }
+
+        /* Toast Bildirim */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: linear-gradient(135deg, #ff6b35 0%, #ff4757 100%);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            box-shadow: 0 8px 25px rgba(255, 107, 53, 0.4);
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+            animation: toastPulse 0.6s ease;
+        }
+
+        @keyframes toastPulse {
+            0% { transform: translateX(-50%) translateY(0) scale(0.8); }
+            50% { transform: translateX(-50%) translateY(0) scale(1.1); }
+            100% { transform: translateX(-50%) translateY(0) scale(1); }
+        }
+
+        /* Form Elemanları */
+        input[type="text"],
+        input[type="tel"],
+        textarea {
+            width: calc(100% - 22px);
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            font-family: Arial, sans-serif;
+        }
+
+        textarea {
+            resize: vertical;
+        }
+
+        .checkout-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .checkout-card {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            text-align: left;
+        }
+
+        .payment-options label {
+            display: block;
+            margin: 10px 0;
+            cursor: pointer;
+        }
+
+        .payment-options input[type="radio"] {
+            margin-right: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .header-container {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .menu-bar ul {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+
+            .checkout-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="background"></div>
+    <div class="overlay"></div>
+
+    <!-- Sepet Butonu -->
+    <div class="cart-button" onclick="showPage('cart')">
+        <span>🛒 Sepet</span>
+        <span class="cart-count" id="cartCount">0</span>
+    </div>
+
+    <!-- Toast Bildirim -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Ana Sayfa -->
+    <div id="home" class="page active">
+        <div class="header-container">
+            <div class="menu-bar">
+                <ul>
+                    <li onclick="showPage('home')">Anasayfa</li>
+                    <li onclick="showPage('menu')">Menü</li>
+                    <li onclick="showPage('campaigns')">Kampanyalar</li>
+                </ul>
+            </div>
+            
+            <div class="logo" onclick="showPage('home')">🍕</div>
+            
+            <div class="menu-bar">
+                <ul>
+                    <li onclick="showPage('gallery')">Galeri</li>
+                    <li onclick="showPage('about')">Hakkımızda</li>
+                    <li onclick="showPage('contact')">İletişim</li>
+                </ul>
+            </div>
+        </div>
+
+        <main>
+            <h1>Pizza Restoranımıza Hoş Geldiniz!</h1>
+            <p>En lezzetli pizzalar ve yan ürünler için doğru adrestesiniz.</p>
+            <button class="btn btn-primary" onclick="showPage('menu')">Menüyü Görüntüle</button>
+        </main>
+    </div>
+
+    <!-- Menü Sayfası -->
+    <div id="menu" class="page">
+        <div class="header-container">
+            <div class="menu-bar">
+                <ul>
+                    <li onclick="showPage('home')">Anasayfa</li>
+                    <li onclick="showPage('menu')">Menü</li>
+                    <li onclick="showPage('campaigns')">Kampanyalar</li>
+                </ul>
+            </div>
+            
+            <div class="logo" onclick="showPage('home')">🍕</div>
+            
+            <div class="menu-bar">
+                <ul>
+                    <li onclick="showPage('gallery')">Galeri</li>
+                    <li onclick="showPage('about')">Hakkımızda</li>
+                    <li onclick="showPage('contact')">İletişim</li>
+                </ul>
+            </div>
+        </div>
+
+        <h1>Menümüz</h1>
+        <div class="menu-grid" id="menuGrid"></div>
+    </div>
+
+    <!-- Ürün Detay Sayfaları -->
+    <div id="productDetail" class="page">
+        <div class="header-container">
+            <div class="menu-bar">
+                <ul>
+                    <li onclick="showPage('home')">Anasayfa</li>
+                    <li onclick="showPage('menu')">Menü</li>
+                    <li onclick="showPage('campaigns')">Kampanyalar</li>
+                </ul>
+            </div>
+            
+            <div class="logo" onclick="showPage('home')">🍕</div>
+            
+            <div class="menu-bar">
+                <ul>
+                    <li onclick="showPage('gallery')">Galeri</li>
+                    <li onclick="showPage('about')">Hakkımızda</li>
+                    <li onclick="showPage('contact')">İletişim</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="product-detail" id="productDetailContent"></div>
+    </div>
+
+    <!-- Sepet Sayfası -->
+    <div id="cart" class="page">
+        <div class="header-container">
+            <div class="menu-bar">
+                <ul>
+                    <li onclick="showPage('home')">Anasayfa</li>
+                    <li onclick="showPage('menu')">Menü</li>
+                    <li onclick="showPage('campaigns')">Kampanyalar</li>
+                </ul>
+            </div>
+            
+            <div class="logo" onclick="showPage('home')">🍕</div>
+            
+            <div class="menu-bar">
+                <ul>
+                    <li onclick="showPage('gallery')">Galeri</li>
+                    <li onclick="showPage('about')">Hakkımızda</li>
+                    <li onclick="showPage('contact')">İletişim</li>
+                </ul>
+            </div>
+        </div>
+
+        <h1>Sepetim</h1>
+        <div class="cart-container" id="cartContainer"></div>
+    </div>
+
+    <!-- Diğer Sayfalar -->
+    <!-- ⚠️ KAMPANYALAR SAYFASI - YENİ KAMPANYA EKLEMEK İÇİN loadCampaigns() FONKSİYONUNA BAK ⚠️ -->
+    <div id="campaigns" class="page">
+        <div class="header-container">
+            <div class="menu-bar">
+                <ul>
+                    <li onclick="showPage('home')">Anasayfa</li>
+                    <li onclick="showPage('menu')">Menü</li>
+                    <li onclick="showPage('campaigns')">Kampanyalar</li>
+                </ul>
+            </div>
+            
+            <div class="logo" onclick="showPage('home')">🍕</div>
+            
+            <div class="menu-bar">
+                <ul>
+                    <li onclick="showPage('gallery')">Galeri</li>
+                    <li onclick="showPage('about')">Hakkımızda</li>
+                    <li onclick="showPage('contact')">İletişim</li>
+                </ul>
+            </div>
+        </div>
+        <h1>🎉 Aktif Kampanyalarımız</h1>
+        <p>Kaçırılmayacak fırsatlar sizleri bekliyor!</p>
+        
+        <!-- ⚠️ KAMPANYA KARTLARı BURAYA YÜKLENİR - campaigns dizisinden geliyor ⚠️ -->
+        <div class="campaigns-grid" id="campaignsGrid">
+            <!-- Kampanyalar JavaScript ile yüklenecek -->
+        </div>
+    </div>
+
+    <div id="gallery" class="page">
+        <div class="header-container">
+            <div class="menu-bar">
+                <ul>
+                    <li onclick="showPage('home')">Anasayfa</li>
+                    <li onclick="showPage('menu')">Menü</li>
+                    <li onclick="showPage('campaigns')">Kampanyalar</li>
+                </ul>
+            </div>
+            
+            <div class="logo" onclick="showPage('home')">🍕</div>
+            
+            <div class="menu-bar">
+                <ul>
+                    <li onclick="showPage('gallery')">Galeri</li>
+                    <li onclick="showPage('about')">Hakkımızda</li>
+                    <li onclick="showPage('contact')">İletişim</li>
+                </ul>
+            </div>
+        </div>
+        <h1>Galeri</h1>
+        <p>Lezzetli anlarımız</p>
+        
+        <!-- Galeri Grid'i -->
+        <div class="gallery-grid" id="galleryGrid">
+            <!-- Resimler JavaScript ile yüklenecek -->
+        </div>
+    </div>
+
+    <!-- ⚠️ HAKKIMIZDA SAYFASI - YENİ BİLGİ EKLEMEK İÇİN aboutInfo dizisini düzenle ⚠️ -->
+    <div id="about" class="page">
+        <div class="header-container">
+            <div class="menu-bar">
+                <ul>
+                    <li onclick="showPage('home')">Anasayfa</li>
+                    <li onclick="showPage('menu')">Menü</li>
+                    <li onclick="showPage('campaigns')">Kampanyalar</li>
+                </ul>
+            </div>
+            
+            <div class="logo" onclick="showPage('home')">🍕</div>
+            
+            <div class="menu-bar">
+                <ul>
+                    <li onclick="showPage('gallery')">Galeri</li>
+                    <li onclick="showPage('about')">Hakkımızda</li>
+                    <li onclick="showPage('contact')">İletişim</li>
+                </ul>
+            </div>
+        </div>
+        <h1>🏪 Hakkımızda</h1>
+        
+        <!-- ⚠️ HAKKIMIZDA İÇERİĞİ BURAYA YÜKLENİR - aboutInfo dizisinden geliyor ⚠️ -->
+        <div class="about-container" id="aboutContainer">
+            <!-- İçerik JavaScript ile yüklenecek -->
+        </div>
+    </div>
+
+    <div id="contact" class="page">
+        <div class="header-container">
+            <div class="menu-bar">
+                <ul>
+                    <li onclick="showPage('home')">Anasayfa</li>
+                    <li onclick="showPage('menu')">Menü</li>
+                    <li onclick="showPage('campaigns')">Kampanyalar</li>
+                </ul>
+            </div>
+            
+            <div class="logo" onclick="showPage('home')">🍕</div>
+            
+            <div class="menu-bar">
+                <ul>
+                    <li onclick="showPage('gallery')">Galeri</li>
+                    <li onclick="showPage('about')">Hakkımızda</li>
+                    <li onclick="showPage('contact')">İletişim</li>
+                </ul>
+            </div>
+        </div>
+        <h1>İletişim</h1>
+        <p>Telefon: 0224 123 45 67</p>
+        <p>Adres: Nilüfer, Bursa</p>
+    </div>
+
+    <script>
+        // Ürün veritabanı
+        const products = [
+            {
+                id: 1,
+                name: 'Margherita',
+                price: 100,
+                image: '🍕',
+                ingredients: 'Domates Sos, Mozzarella Peyniri, Fesleğen, Zeytinyağı',
+                category: 'pizza'
+            },
+            {
+                id: 2,
+                name: 'Pepperoni',
+                price: 100,
+                image: '🍕',
+                ingredients: 'Domates Sos, Mozzarella Peyniri, Pepperoni',
+                category: 'pizza'
+            },
+            {
+                id: 3,
+                name: 'İtaliano',
+                price: 100,
+                image: '🍕',
+                ingredients: 'Domates Sos, Mozzarella Peyniri, Beyaz Peynir, Sucuk, Mantar, Zeytin, Köz Biber, Zeytinyağı',
+                category: 'pizza'
+            },
+            {
+                id: 4,
+                name: 'Mexicano',
+                price: 100,
+                image: '🍕',
+                ingredients: 'Domates Sos, Mozzarella Peyniri, Jalapeno, Köz Biber, Soğan, Mantar, Domates',
+                category: 'pizza'
+            },
+            // YENİ ÜRÜNLER EKLENDİ
+            {
+                id: 7,
+                name: 'Vejeteryan Özel',
+                price: 120,
+                image: '🥬',
+                ingredients: 'Domates Sos, Mozzarella, Mantar, Köz Biber, Zeytin, Kapari, Roka',
+                category: 'pizza'
+            },
+            {
+                id: 8,
+                name: 'BBQ Chicken',
+                price: 140,
+                image: '🍖',
+                ingredients: 'BBQ Sos, Mozzarella, Tavuk, Soğan, Mısır, Jalapeno',
+                category: 'pizza'
+            },
+            {
+                id: 9,
+                name: 'Ton Balıklı',
+                price: 130,
+                image: '🐟',
+                ingredients: 'Domates Sos, Mozzarella, Ton Balığı, Soğan, Kapari, Zeytin',
+                category: 'pizza'
+            },
+            {
+                id: 5,
+                name: 'Patates Kızartması',
+                price: 100,
+                image: '🍟',
+                ingredients: 'Patates, Ketçap, Mayonez',
+                category: 'side'
+            },
+            // YENİ YAN ÜRÜNLER
+            {
+                id: 10,
+                name: 'Soğan Halkası',
+                price: 80,
+                image: '🧅',
+                ingredients: 'Soğan, Galeta Unu, Çeşniler',
+                category: 'side'
+            },
+            {
+                id: 11,
+                name: 'Mozzarella Stick',
+                price: 90,
+                image: '🧀',
+                ingredients: 'Mozzarella Peyniri, Galeta Unu',
+                category: 'side'
+            },
+            {
+                id: 12,
+                name: 'Tavuk Kanat',
+                price: 110,
+                image: '🍗',
+                ingredients: 'Tavuk Kanatları, Özel Baharatlar',
+                category: 'side'
+            },
+            {
+                id: 6,
+                name: 'Bira',
+                price: 100,
+                image: '🍺',
+                ingredients: 'Bira (50cl)',
+                category: 'beverage'
+            },
+            // YENİ İÇECEKLER
+            {
+                id: 13,
+                name: 'Kola',
+                price: 60,
+                image: '🥤',
+                ingredients: 'Coca Cola (33cl)',
+                category: 'beverage'
+            },
+            {
+                id: 14,
+                name: 'Ayran',
+                price: 40,
+                image: '🥛',
+                ingredients: 'Taze Ayran (25cl)',
+                category: 'beverage'
+            },
+            {
+                id: 15,
+                name: 'Limonata',
+                price: 50,
+                image: '🍋',
+                ingredients: 'Taze Sıkılmış Limonata',
+                category: 'beverage'
+            }
+        ];
+
+        // Galeri veritabanı
+        const galleryItems = [
+            {
+                id: 1,
+                title: 'Özel Margherita',
+                description: 'Taze malzemelerle hazırlanan özel Margherita pizzamız',
+                image: 'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=400'
+            },
+            {
+                id: 2,
+                title: 'Pepperoni Delight',
+                description: 'Bol pepperoni ile lezzet şöleni',
+                image: 'https://images.unsplash.com/photo-1628840042765-356cda07504e?w=400'
+            },
+            {
+                id: 3,
+                title: 'Mutfağımızdan',
+                description: 'Deneyimli şeflerimiz işbaşında',
+                image: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=400'
+            },
+            {
+                id: 4,
+                title: 'Taze İçerikler',
+                description: 'Günlük taze malzemelerimiz',
+                image: 'https://images.unsplash.com/photo-1571407970349-bc81e7e96d47?w=400'
+            },
+            {
+                id: 5,
+                title: 'Pizza Keyfi',
+                description: 'Ailenizle birlikte keyifli anlar',
+                image: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=400'
+            },
+            {
+                id: 6,
+                title: 'Restoranımız',
+                description: 'Sıcak ve samimi atmosferimiz',
+                image: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=400'
+            }
+        ];
+
+        // ⚠️ YENİ KAMPANYA EKLEMEK İÇİN BURAYA EKLEYİN ⚠️
+        // Kampanya veritabanı - Yeni kampanya eklemek için bu diziye ekleyin
+        const campaigns = [
+            {
+                id: 1,
+                title: '🍕 2+1 Pizza Kampanyası',
+                description: '2 pizza sipariş edin, 3. pizza bizden hediye!',
+                discount: '%33 İndirim',
+                validUntil: '31 Aralık 2025',
+                image: '🎉',
+                terms: 'Kampanya sadece orta boy pizzalar için geçerlidir.',
+                active: true
+            },
+            {
+                id: 2,
+                title: '🍟 Yan Ürün İndirimi',
+                description: 'Tüm yan ürünlerde %20 indirim fırsatı!',
+                discount: '%20 İndirim',
+                validUntil: '15 Kasım 2025',
+                image: '🔥',
+                terms: 'Pizza siparişi ile birlikte geçerlidir.',
+                active: true
+            },
+            {
+                id: 3,
+                title: '🍺 Aile Paketi',
+                description: 'Büyük boy 2 pizza + 4 içecek = Süper fiyat!',
+                discount: '₺50 İndirim',
+                validUntil: '30 Kasım 2025',
+                image: '👨‍👩‍👧‍👦',
+                terms: '4 kişilik aile paketleri için özel fiyat.',
+                active: true
+            },
+            {
+                id: 4,
+                title: '🕐 Öğle Arası Özel',
+                description: 'Saat 12:00-14:00 arası tüm pizzalarda indirim!',
+                discount: '%15 İndirim',
+                validUntil: 'Her gün geçerli',
+                image: '⏰',
+                terms: 'Sadece öğle saatleri arasında geçerlidir.',
+                active: true
+            }
+        ];
+        // ⚠️ YENİ KAMPANYA EKLEMEK İÇİN YUKARIYI KOPYALAY VE DÜZENLE ⚠️
+
+        // ⚠️ YENİ HAKKIMIZDA BÖLÜMÜ EKLEMEK İÇİN BURAYA EKLEYİN ⚠️
+        // Hakkımızda bilgileri - Yeni bölüm eklemek için bu diziye ekleyin
+        const aboutInfo = [
+            {
+                id: 1,
+                icon: '🏛️',
+                title: 'Tarihçemiz',
+                content: `1990 yılında Bursa'nın kalbinde kurulan pizzeriyamız, 35+ yıldır aynı tutku ve özveriyle size hizmet vermektedir. Kurucumuz Mehmet Usta'nın İtalya'dan öğrendiği geleneksel pizza yapım teknikleri ile başlayan bu yolculuk, bugün Bursa'nın en sevilen pizza mekanlarından biri olmamızı sağladı.`
+            },
+            {
+                id: 2,
+                icon: '👨‍🍳',
+                title: 'Mutfak Felsefemiz',
+                content: `Her pizza, özenle seçilmiş taze malzemeler ve geleneksel yöntemlerle hazırlanır. Hamurlarımızı günlük olarak mayalayarak, soslarımızı taze domateslerden yaparak ve peynirlerimizi özel tedarikçilerimizden alarak kaliteyi her zaman ön planda tutuyoruz.`
+            },
+            {
+                id: 3,
+                icon: '🌱',
+                title: 'Kalite ve Tazelik',
+                content: `Organik sebzeler, yerel üreticilerden temin edilen et ürünleri ve günlük taze hamur kullanımı ile her lokmada farkı hissedebilirsiniz. Hiçbir zaman donmuş malzeme kullanmıyor, her şeyi taze hazırlıyoruz.`
+            },
+            {
+                id: 4,
+                icon: '🏆',
+                title: 'Ödüllerimiz',
+                content: `2019 - Bursa'nın En İyi Pizzası Ödülü<br>
+                         2021 - Müşteri Memnuniyet Ödülü<br>
+                         2023 - Hijyen ve Kalite Sertifikası<br>
+                         2024 - Çevre Dostu İşletme Ödülü`
+            }
+        ];
+
+        // İstatistikler - Rakamları güncellemek için buraya ekleyin
+        const aboutStats = [
+            { number: '35+', label: 'Yıllık Deneyim' },
+            { number: '50K+', label: 'Mutlu Müşteri' },
+            { number: '15+', label: 'Pizza Çeşidi' },
+            { number: '7/24', label: 'Müşteri Desteği' }
+        ];
+        // ⚠️ YENİ İSTATİSTİK EKLEMEK İÇİN aboutStats dizisine ekleyin ⚠️
+
+        // Sepet verisi
+        let cart = [];
+
+        // Sayfa gösterme fonksiyonu
+        function showPage(pageId) {
+            // Tüm sayfaları gizle
+            const pages = document.querySelectorAll('.page');
+            pages.forEach(page => page.classList.remove('active'));
+            
+            // İstenen sayfayı göster
+            const targetPage = document.getElementById(pageId);
+            if (targetPage) {
+                targetPage.classList.add('active');
+            }
+
+            // Menü sayfası açıldığında ürünleri yükle
+            if (pageId === 'menu') {
+                loadMenuItems();
+            }
+
+            // Galeri sayfası açıldığında galeريyi yükle
+            if (pageId === 'gallery') {
+                loadGalleryItems();
+            }
+
+            // ⚠️ YENİ SAYFA EKLEMEK İÇİN BURAYA KOŞUL EKLEYİN ⚠️
+            // Kampanyalar sayfası açıldığında kampanyaları yükle
+            if (pageId === 'campaigns') {
+                loadCampaigns();
+            }
+
+            // Hakkımızda sayfası açıldığında bilgileri yükle
+            if (pageId === 'about') {
+                loadAboutInfo();
+            }
+
+            // Sepet sayfası açıldığında sepeti güncelle
+            if (pageId === 'cart') {
+                updateCartDisplay();
+            }
+        }
+
+        // Menü öğelerini yükle
+        function loadMenuItems() {
+            const menuGrid = document.getElementById('menuGrid');
+            menuGrid.innerHTML = '';
+
+            products.forEach(product => {
+                const menuItem = document.createElement('div');
+                menuItem.className = 'menu-item';
+                menuItem.innerHTML = `
+                    <div style="font-size: 72px; margin-bottom: 10px;">${product.image}</div>
+                    <h3>${product.name}</h3>
+                    <p style="font-size: 16px; color: #666;">₺${product.price}</p>
+                    <button class="btn btn-primary" onclick="showProductDetail(${product.id})">İncele</button>
+                `;
+                menuGrid.appendChild(menuItem);
+            });
+        }
+
+        // Galeri öğelerini yükle
+        function loadGalleryItems() {
+            const galleryGrid = document.getElementById('galleryGrid');
+            galleryGrid.innerHTML = '';
+
+            galleryItems.forEach(item => {
+                const galleryItem = document.createElement('div');
+                galleryItem.className = 'gallery-item';
+                galleryItem.innerHTML = `
+                    <img src="${item.image}" alt="${item.title}" onclick="showImageModal('${item.image}', '${item.title}')">
+                    <h3>${item.title}</h3>
+                    <p>${item.description}</p>
+                `;
+                galleryGrid.appendChild(galleryItem);
+            });
+        }
+
+        // Resim modalını göster
+        function showImageModal(imageSrc, title) {
+            // Modal oluştur
+            let modal = document.getElementById('imageModal');
+            if (!modal) {
+                modal = document.createElement('div');
+                modal.id = 'imageModal';
+                modal.className = 'modal';
+                modal.innerHTML = `
+                    <span class="close" onclick="closeImageModal()">&times;</span>
+                    <img id="modalImage" src="" alt="">
+                `;
+                document.body.appendChild(modal);
+            }
+            
+            document.getElementById('modalImage').src = imageSrc;
+            document.getElementById('modalImage').alt = title;
+            modal.classList.add('active');
+        }
+
+        // Modal'ı kapat
+        function closeImageModal() {
+            const modal = document.getElementById('imageModal');
+            if (modal) {
+                modal.classList.remove('active');
+            }
+        }
+
+        // ⚠️ YENİ KAMPANYA EKLEMEK İÇİN campaigns dizisini düzenleyin ⚠️
+        // Kampanyaları yükle
+        function loadCampaigns() {
+            const campaignsGrid = document.getElementById('campaignsGrid');
+            campaignsGrid.innerHTML = '';
+
+            // Sadece aktif kampanyaları göster
+            const activeCampaigns = campaigns.filter(campaign => campaign.active);
+
+            activeCampaigns.forEach(campaign => {
+                const campaignCard = document.createElement('div');
+                campaignCard.className = 'campaign-card';
+                campaignCard.innerHTML = `
+                    <span class="campaign-icon">${campaign.image}</span>
+                    <div class="campaign-discount">${campaign.discount}</div>
+                    <h3 class="campaign-title">${campaign.title}</h3>
+                    <p class="campaign-description">${campaign.description}</p>
+                    <div class="campaign-validity">📅 Geçerlilik: ${campaign.validUntil}</div>
+                    <div class="campaign-terms">* ${campaign.terms}</div>
+                `;
+                campaignsGrid.appendChild(campaignCard);
+            });
+
+            // Eğer aktif kampanya yoksa
+            if (activeCampaigns.length === 0) {
+                campaignsGrid.innerHTML = `
+                    <div style="grid-column: 1/-1; text-align: center; padding: 40px;">
+                        <h3>Şu anda aktif kampanya bulunmuyor.</h3>
+                        <p>Yakında harika fırsatlarla karşınızda olacağız!</p>
+                    </div>
+                `;
+            }
+        }
+
+        // ⚠️ YENİ HAKKIMIZDA BÖLÜMÜ EKLEMEK İÇİN aboutInfo dizisini düzenleyin ⚠️
+        // Hakkımızda bilgilerini yükle
+        function loadAboutInfo() {
+            const aboutContainer = document.getElementById('aboutContainer');
+            aboutContainer.innerHTML = '';
+
+            // İstatistikleri ekle
+            const statsSection = document.createElement('div');
+            statsSection.className = 'about-section';
+            statsSection.innerHTML = `
+                <h2>📊 Rakamlarla Biz</h2>
+                <div class="about-stats">
+                    ${aboutStats.map(stat => `
+                        <div class="stat-item">
+                            <span class="stat-number">${stat.number}</span>
+                            <span class="stat-label">${stat.label}</span>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            aboutContainer.appendChild(statsSection);
+
+            // Her bölümü ekle
+            aboutInfo.forEach(section => {
+                const sectionDiv = document.createElement('div');
+                sectionDiv.className = 'about-section';
+                sectionDiv.innerHTML = `
+                    <h2>${section.icon} ${section.title}</h2>
+                    <p>${section.content}</p>
+                `;
+                aboutContainer.appendChild(sectionDiv);
+            });
+        }
+
+        // Ürün detayını göster
+        function showProductDetail(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            const detailContent = document.getElementById('productDetailContent');
+            detailContent.innerHTML = `
+                <div style="font-size: 120px; margin-bottom: 20px;">${product.image}</div>
+                <h2>${product.name}</h2>
+                <p><strong>İçindekiler:</strong> ${product.ingredients}</p>
+                
+                <div class="quantity-selector">
+                    <button class="quantity-btn" onclick="changeDetailQuantity(-1)" id="minusBtn">-</button>
+                    <span class="quantity-display" id="detailQuantity">1</span>
+                    <button class="quantity-btn" onclick="changeDetailQuantity(1)" id="plusBtn">+</button>
+                </div>
+                
+                <div class="total-price" id="detailTotalPrice">Toplam: ₺${product.price}</div>
+                
+                <button class="btn btn-success" onclick="addToCart(${product.id})">Sepete Ekle</button>
+                <button class="btn btn-primary" onclick="showPage('menu')">Menüye Dön</button>
+            `;
+
+            // Global değişkeni sıfırla
+            window.currentDetailQuantity = 1;
+            window.currentProductId = productId;
+
+            showPage('productDetail');
+        }
+
+        // Detay sayfasında miktar değiştir
+        function changeDetailQuantity(change) {
+            const currentQuantity = window.currentDetailQuantity || 1;
+            const newQuantity = Math.max(1, Math.min(1000, currentQuantity + change));
+            
+            window.currentDetailQuantity = newQuantity;
+            
+            document.getElementById('detailQuantity').textContent = newQuantity;
+            
+            const product = products.find(p => p.id === window.currentProductId);
+            if (product) {
+                document.getElementById('detailTotalPrice').textContent = `Toplam: ₺${product.price * newQuantity}`;
+            }
+
+            // Butonları devre dışı bırak
+            document.getElementById('minusBtn').disabled = newQuantity <= 1;
+            document.getElementById('plusBtn').disabled = newQuantity >= 1000;
+        }
+
+        // Sepete ekle
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            const quantity = window.currentDetailQuantity || 1;
+            
+            // Sepette ürün var mı kontrol et
+            const existingItem = cart.find(item => item.id === productId);
+            
+            if (existingItem) {
+                existingItem.quantity += quantity;
+            } else {
+                cart.push({
+                    ...product,
+                    quantity: quantity
+                });
+            }
+
+            updateCartCount();
+            showToast(`${product.name} (${quantity} adet) sepete eklendi!`);
+            
+            // Detay miktarını sıfırla
+            window.currentDetailQuantity = 1;
+        }
+
+        // Sepet sayısını güncelle
+        function updateCartCount() {
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            document.getElementById('cartCount').textContent = totalItems;
+        }
+
+        // Toast bildirimi göster
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Sepet görünümünü güncelle
+        function updateCartDisplay() {
+            const cartContainer = document.getElementById('cartContainer');
+            
+            if (cart.length === 0) {
+                cartContainer.innerHTML = `
+                    <div class="empty-cart">
+                        <div class="empty-cart-icon">🛒</div>
+                        <h2>Sepetiniz Boş</h2>
+                        <p>Henüz sepetinize ürün eklemediniz.</p>
+                        <button class="btn btn-primary" onclick="showPage('menu')">Alışverişe Başla</button>
+                    </div>
+                `;
+                return;
+            }
+
+            let cartHTML = '<div style="width: 100%;">';
+            let total = 0;
+
+            cart.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                
+                cartHTML += `
+                    <div class="cart-item">
+                        <div style="font-size: 48px; margin-right: 20px;">${item.image}</div>
+                        <div class="cart-item-info">
+                            <h3>${item.name}</h3>
+                            <p style="font-size: 16px; color: #666;">Birim Fiyat: ₺${item.price}</p>
+                        </div>
+                        <div class="cart-item-controls">
+                            <div class="quantity-selector">
+                                <button class="quantity-btn" onclick="updateCartItemQuantity(${item.id}, -1)">-</button>
+                                <span class="quantity-display">${item.quantity}</span>
+                                <button class="quantity-btn" onclick="updateCartItemQuantity(${item.id}, 1)">+</button>
+                            </div>
+                            <div style="font-size: 20px; font-weight: bold; min-width: 100px; text-align: right;">
+                                ₺${itemTotal}
+                            </div>
+                            <button class="btn btn-danger" onclick="removeFromCart(${item.id})">Kaldır</button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            cartHTML += `
+                <div class="cart-total">
+                    <div class="total-price">Toplam Tutar: ₺${total}</div>
+                    <button class="btn btn-success" onclick="proceedToCheckout()">Siparişe Devam Et</button>
+                    <button class="btn btn-primary" onclick="showPage('menu')">Alışverişe Devam Et</button>
+                </div>
+            </div>
+
+            <div class="checkout-container" style="display: none;" id="checkoutForm">
+                <div class="checkout-card">
+                    <h2>Teslimat Bilgileri</h2>
+                    <form id="deliveryForm">
+                        <input type="text" placeholder="Ad Soyad" required>
+                        <input type="tel" placeholder="Telefon Numarası" required>
+                        <textarea placeholder="Adres" rows="3" required></textarea>
+                        <input type="text" placeholder="İlçe" required>
+                        <input type="text" placeholder="İl" value="Bursa" required>
+                    </form>
+                </div>
+                
+                <div class="checkout-card">
+                    <h2>Ödeme Yöntemi</h2>
+                    <div class="payment-options">
+                        <label><input type="radio" name="payment" value="credit" checked> Kredi Kartı</label>
+                        <label><input type="radio" name="payment" value="cash"> Kapıda Nakit</label>
+                        <label><input type="radio" name="payment" value="card"> Kapıda Kart</label>
+                    </div>
+                    <button class="btn btn-success" onclick="completeOrder()" style="width: 100%; margin-top: 20px;">
+                        Siparişi Tamamla
+                    </button>
+                </div>
+            </div>
+            `;
+
+            cartContainer.innerHTML = cartHTML;
+        }
+
+        // Sepetteki ürün miktarını güncelle
+        function updateCartItemQuantity(productId, change) {
+            const item = cart.find(i => i.id === productId);
+            if (!item) return;
+
+            const newQuantity = Math.max(1, Math.min(1000, item.quantity + change));
+            item.quantity = newQuantity;
+            
+            if (item.quantity === 0) {
+                removeFromCart(productId);
+            } else {
+                updateCartDisplay();
+                updateCartCount();
+            }
+        }
+
+        // Sepetten ürün kaldır
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            updateCartDisplay();
+            updateCartCount();
+            showToast('Ürün sepetten kaldırıldı');
+        }
+
+        // Ödeme formunu göster
+        function proceedToCheckout() {
+            const checkoutForm = document.getElementById('checkoutForm');
+            if (checkoutForm) {
+                checkoutForm.style.display = 'grid';
+                window.scrollTo(0, checkoutForm.offsetTop);
+            }
+        }
+
+        // Siparişi tamamla
+        function completeOrder() {
+            const form = document.getElementById('deliveryForm');
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+
+            showToast('Siparişiniz alındı! En kısa sürede teslimat yapılacaktır.');
+            
+            // Sepeti temizle
+            cart = [];
+            updateCartCount();
+            
+            // Ana sayfaya yönlendir
+            setTimeout(() => {
+                showPage('home');
+            }, 2000);
+        }
+
+        // Sayfa yüklendiğinde
+        document.addEventListener('DOMContentLoaded', function() {
+            updateCartCount();
+        });
+    </script>
+</body>
+</html>
